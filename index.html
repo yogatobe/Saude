@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Saúde Metabólica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:Georgia,serif;background:#fafaf7;overflow-x:hidden}
+button{cursor:pointer;transition:all .18s;font-family:sans-serif}
+input,textarea{outline:none;font-family:sans-serif;-webkit-appearance:none}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+/* ── chips ── */
+.chip{padding:7px 13px;border-radius:20px;border:1.5px solid #d6d3d1;background:#fff;color:#57534e;font-weight:500;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.sel-green{background:#14532d;color:#fff;border-color:#14532d}
+.chip.sel-red{background:#991b1b;color:#fff;border-color:#991b1b}
+.chip.sel-amber{background:#92400e;color:#fff;border-color:#92400e}
+.chip.sel-blue{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.chips-wrap{display:flex;flex-wrap:wrap;gap:8px}
+/* ── inputs ── */
+.label{font-size:11px;color:#57534e;text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:6px;display:block}
+.input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #d6d3d1;font-size:15px;background:#fafaf9}
+.input:focus{border-color:#14532d;box-shadow:0 0 0 3px rgba(20,83,45,.1)}
+/* ── buttons ── */
+.btn-primary{padding:15px;border-radius:14px;border:none;background:linear-gradient(135deg,#14532d,#166534);color:white;font-weight:700;font-size:15px;width:100%;box-shadow:0 4px 16px rgba(20,83,45,.3)}
+.btn-outline{padding:13px;border-radius:14px;border:2px solid #14532d;background:white;color:#14532d;font-weight:700;font-size:14px;width:100%}
+/* ── step tabs ── */
+.step-tab{flex:1;padding:10px 4px;text-align:center;border:none;border-bottom:3px solid transparent;background:white;font-size:11px;color:#9ca3af;font-weight:400}
+.step-tab.active{border-bottom-color:#14532d;color:#14532d;font-weight:700}
+.step-tab .icon{font-size:17px;display:block;margin-bottom:2px}
+/* ── result tabs ── */
+.res-tab{flex:1;padding:8px 4px;border:none;background:transparent;color:rgba(255,255,255,.65);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.res-tab .icon{font-size:14px}
+.res-tab.active{background:white;border-radius:8px 8px 0 0;color:#14532d;font-weight:700}
+/* ── cards ── */
+.card{background:white;border-radius:14px;border:1.5px solid #e7e5e4;padding:14px}
+.day-card{background:white;border-radius:12px;border:1.5px solid #e7e5e4;margin-bottom:10px;overflow:hidden}
+.day-header{background:#14532d;padding:8px 14px;color:white;font-weight:700;font-size:13px}
+.sup-row{background:white;border-radius:12px;border:1.5px solid #e7e5e4;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timeline-item{border-radius:12px;padding:13px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;border:1.5px solid}
+/* ── gender / obj ── */
+.gender-btn{flex:1;padding:11px 6px;border-radius:12px;border:2px solid #d6d3d1;background:white;color:#57534e;font-weight:600;font-size:13px}
+.gender-btn.active{border-color:#14532d;background:#14532d;color:white}
+.sel-obj{border-color:#14532d!important;background:#14532d!important;color:white!important}
+.sel-ati{border-color:#1e3a5f!important;background:#1e3a5f!important;color:white!important}
+/* ── profile card ── */
+.profile-card{flex-shrink:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center;min-width:88px}
+.avatar{width:36px;height:36px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:14px}
+/* ── loading dots ── */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .25s ease}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<div id="screen-home" class="screen active" style="background:#0b1f13">
+  <!-- hero -->
+  <div style="padding:30px 20px 18px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(34,197,94,.12) 0%,transparent 65%)">
+    <div style="font-size:44px;margin-bottom:8px">🌿</div>
+    <h1 style="color:#f0fdf4;font-size:24px;font-weight:bold;letter-spacing:.4px">Saúde Metabólica</h1>
+    <p style="color:#4ade80;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:sans-serif;margin:4px 0">Powered by IA · Família</p>
+    <p style="color:#86efac;font-size:13px;margin-top:8px;line-height:1.7;font-family:sans-serif">
+      Planos de cetogênica, low carb e carnívora<br>para reverter doenças metabólicas.
+    </p>
+  </div>
+
+  <!-- diet types -->
+  <div style="display:flex;gap:8px;padding:0 16px 16px">
+    <div style="flex:1;background:rgba(255,255,255,.05);border-radius:11px;padding:10px 6px;text-align:center;border:1px solid rgba(255,255,255,.08)">
+      <div style="font-size:20px">🍖</div>
+      <div style="color:#86efac;font-size:11px;font-family:sans-serif;font-weight:700;margin-top:3px">Cetogênica</div>
+    </div>
+    <div style="flex:1;background:rgba(255,255,255,.05);border-radius:11px;padding:10px 6px;text-align:center;border:1px solid rgba(255,255,255,.08)">
+      <div style="font-size:20px">🥗</div>
+      <div style="color:#86efac;font-size:11px;font-family:sans-serif;font-weight:700;margin-top:3px">Low Carb</div>
+    </div>
+    <div style="flex:1;background:rgba(255,255,255,.05);border-radius:11px;padding:10px 6px;text-align:center;border:1px solid rgba(255,255,255,.08)">
+      <div style="font-size:20px">🥩</div>
+      <div style="color:#86efac;font-size:11px;font-family:sans-serif;font-weight:700;margin-top:3px">Carnívora</div>
+    </div>
+  </div>
+
+  <!-- saved profiles -->
+  <div id="profiles-section" style="display:none;padding:0 16px 14px">
+    <div style="color:#4ade80;font-size:10px;font-family:sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:700">Perfis Salvos</div>
+    <div id="profiles-list" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div>
+  </div>
+
+  <!-- CTA -->
+  <div style="padding:0 16px 32px;margin-top:auto">
+    <button class="btn-primary" onclick="goForm()" style="font-size:16px">
+      + Novo Perfil Familiar
+    </button>
+    <p style="color:#2d5a3d;font-size:11px;text-align:center;margin-top:8px">Dados salvos no dispositivo · 100% privado</p>
+  </div>
+</div>
+
+<!-- ══════════════════════ FORM ══════════════════════ -->
+<div id="screen-form" class="screen">
+  <!-- sticky header -->
+  <div style="background:#14532d;padding:13px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20">
+    <button onclick="formBack()" style="background:rgba(255,255,255,.18);border:none;border-radius:8px;color:white;padding:6px 11px;font-size:13px">← Voltar</button>
+    <div style="color:white;font-weight:700;font-size:15px;flex:1;text-align:center">Novo Perfil</div>
+    <div style="width:56px"></div>
+  </div>
+
+  <!-- step tabs -->
+  <div style="display:flex;border-bottom:1px solid #e7e5e4;background:white;position:sticky;top:48px;z-index:19">
+    <button class="step-tab active" id="stab0" onclick="goStep(0)"><span class="icon">👤</span>Perfil</button>
+    <button class="step-tab" id="stab1" onclick="goStep(1)"><span class="icon">🏥</span>Saúde</button>
+    <button class="step-tab" id="stab2" onclick="goStep(2)"><span class="icon">🥗</span>Dieta</button>
+  </div>
+
+  <!-- scrollable content -->
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+
+    <!-- STEP 0 -->
+    <div id="step0" style="padding:18px 16px 110px;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label class="label">Nome</label>
+        <input class="input" id="f-nome" placeholder="Como se chama?"/>
+      </div>
+      <div>
+        <label class="label">Gênero</label>
+        <div style="display:flex;gap:8px">
+          <button class="gender-btn" id="g-Masculino" onclick="setGenero('Masculino')">Masculino</button>
+          <button class="gender-btn" id="g-Feminino" onclick="setGenero('Feminino')">Feminino</button>
+          <button class="gender-btn" id="g-Outro" onclick="setGenero('Outro')">Outro</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div>
+          <label class="label">Idade</label>
+          <div style="position:relative">
+            <input class="input" type="number" id="f-idade" min="10" max="100" placeholder="0" oninput="updateIMC()" style="padding-right:34px"/>
+            <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:#9ca3af">anos</span>
+          </div>
+        </div>
+        <div>
+          <label class="label">Peso</label>
+          <div style="position:relative">
+            <input class="input" type="number" id="f-peso" min="30" max="300" placeholder="0" oninput="updateIMC()" style="padding-right:24px"/>
+            <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:#9ca3af">kg</span>
+          </div>
+        </div>
+        <div>
+          <label class="label">Altura</label>
+          <div style="position:relative">
+            <input class="input" type="number" id="f-altura" min="100" max="230" placeholder="0" oninput="updateIMC()" style="padding-right:24px"/>
+            <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:#9ca3af">cm</span>
+          </div>
+        </div>
+      </div>
+      <div id="imc-box" style="display:none;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px;padding:12px 16px;border:1.5px solid #bbf7d0;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:10px;color:#166534;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-family:sans-serif">IMC Calculado</div>
+          <div id="imc-valor" style="font-size:28px;font-weight:bold;color:#14532d">—</div>
+        </div>
+        <div id="imc-label" style="background:#16a34a;color:white;padding:7px 12px;border-radius:18px;font-size:12px;font-weight:700;font-family:sans-serif">—</div>
+      </div>
+      <div>
+        <label class="label">Objetivo principal</label>
+        <div class="chips-wrap" id="objetivo-wrap"></div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step1" style="display:none;padding:18px 16px 110px;max-width:480px;margin:0 auto;flex-direction:column;gap:20px">
+      <div>
+        <label class="label">Condições de saúde</label>
+        <div class="chips-wrap" id="comorbidades-wrap"></div>
+      </div>
+      <div>
+        <label class="label">Medicamentos em uso</label>
+        <div class="chips-wrap" id="medicamentos-wrap"></div>
+      </div>
+      <div>
+        <label class="label">Atividade física</label>
+        <div class="chips-wrap" id="atividade-wrap"></div>
+      </div>
+      <div>
+        <label class="label">Alergias / outros remédios</label>
+        <textarea class="input" id="f-obs" rows="3" placeholder="Ex: alérgico a frutos do mar, uso Rivotril..." style="resize:none"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step2" style="display:none;padding:18px 16px 110px;max-width:480px;margin:0 auto;flex-direction:column;gap:18px">
+      <div style="background:#fef9c3;border:1px solid #fbbf24;border-radius:11px;padding:11px 14px">
+        <p style="font-size:13px;font-family:sans-serif;color:#92400e;line-height:1.6"><strong>Seja honesto!</strong> Quanto mais preciso você for, mais eficaz será o plano.</p>
+      </div>
+      <div>
+        <label class="label" style="color:#991b1b">❌ Consome regularmente (problemáticos)</label>
+        <div class="chips-wrap" id="bad-wrap"></div>
+      </div>
+      <div>
+        <label class="label" style="color:#166534">✅ Já consome (saudáveis)</label>
+        <div class="chips-wrap" id="good-wrap"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:12px;font-family:sans-serif;color:#78716c;margin-bottom:12px">Pré-visualização do seu Score</div>
+        <svg id="gauge-form" width="170" height="102" viewBox="0 0 180 108" style="display:block;margin:0 auto"></svg>
+        <span id="gauge-label-form" style="display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:13px;font-family:sans-serif;margin:4px 0"></span>
+        <p id="gauge-msg" style="font-size:12px;font-family:sans-serif;color:#57534e;margin-top:8px;line-height:1.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- fixed bottom button -->
+  <div style="position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e7e5e4;padding:12px 16px;z-index:20">
+    <button id="form-next-btn" class="btn-primary" onclick="formNext()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════ RESULT ══════════════════════ -->
+<div id="screen-result" class="screen">
+  <!-- sticky header + tabs -->
+  <div style="background:linear-gradient(135deg,#0b1f13,#14532d);position:sticky;top:0;z-index:20">
+    <div style="display:flex;align-items:center;gap:8px;padding:13px 14px 10px">
+      <button onclick="showScreen('home')" style="background:rgba(255,255,255,.18);border:none;border-radius:8px;color:white;padding:6px 10px;font-size:12px">← Família</button>
+      <div style="flex:1;text-align:center">
+        <div id="res-title" style="color:#f0fdf4;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <div id="res-subtitle" style="color:#86efac;font-size:11px;font-family:sans-serif"></div>
+      </div>
+      <button id="share-btn" onclick="sharePlan()" style="background:rgba(255,255,255,.18);border:none;border-radius:8px;color:white;padding:6px 9px;font-size:11px;min-width:70px">📤 Partilhar</button>
+    </div>
+    <div style="display:flex;background:rgba(255,255,255,.09);border-radius:8px 8px 0 0;margin:0 0 0 0">
+      <button class="res-tab active" id="rtab0" onclick="setResTab(0)"><span class="icon">🎯</span>Estratégia</button>
+      <button class="res-tab" id="rtab1" onclick="setResTab(1)"><span class="icon">📅</span>Cardápio</button>
+      <button class="res-tab" id="rtab2" onclick="setResTab(2)"><span class="icon">🥩</span>Alimentos</button>
+      <button class="res-tab" id="rtab3" onclick="setResTab(3)"><span class="icon">📈</span>Evolução</button>
+    </div>
+  </div>
+  <div id="res-content" style="padding:16px;max-width:540px;margin:0 auto;padding-bottom:36px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+</div>
+
+<!-- ══════════════════════ LOADING ══════════════════════ -->
+<div id="screen-loading" class="screen" style="background:#fafaf7;align-items:center;justify-content:center">
+  <div style="text-align:center;padding:40px 20px">
+    <div style="font-size:48px;margin-bottom:14px">🌿</div>
+    <p style="font-size:17px;color:#14532d;font-weight:bold">Analisando seu perfil...</p>
+    <p style="font-size:13px;color:#78716c;font-family:sans-serif;margin-top:8px;line-height:1.7">A IA está criando seu plano<br>alimentar personalizado</p>
+    <div style="margin-top:20px;display:flex;justify-content:center;gap:6px">
+      <div style="width:8px;height:8px;border-radius:50%;background:#14532d;animation:bounce 1s infinite 0s"></div>
+      <div style="width:8px;height:8px;border-radius:50%;background:#14532d;animation:bounce 1s infinite .2s"></div>
+      <div style="width:8px;height:8px;border-radius:50%;background:#14532d;animation:bounce 1s infinite .4s"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COMORBIDADES=["Diabetes Tipo 2","Pré-diabetes","Resistência à Insulina","Hipertensão","Obesidade","Síndrome Metabólica","Colesterol alto","Triglicerídeos altos","Fígado gorduroso","Hipotireoidismo","SOP","Artrite / Artrose","Enxaqueca","Refluxo / GERD","Ansiedade / Depressão","Fibromialgia","Nenhuma"];
+const MEDICAMENTOS=["Metformina","Insulina","Anti-hipertensivos","Estatinas","Levotiroxina","Antidepressivos","Anti-inflamatórios","Omeprazol","Ozempic / GLP-1","Nenhum"];
+const ALIMENTOS_RUINS=["Açúcar / doces","Pão / massas","Arroz / grãos","Leite / laticínios","Óleos vegetais","Refrigerantes / sucos","Fast food"];
+const ALIMENTOS_BONS=["Carnes vermelhas","Frango / ovos","Peixes","Azeite / manteiga","Vegetais verdes","Nozes","Frutas vermelhas"];
+const OBJETIVOS=["Perder peso","Reverter diabetes","Reduzir pressão","Mais energia","Sair dos remédios","Longevidade"];
+const ATIVIDADES=["Sedentário","Caminhadas","Academia 3x","Academia 5x+","Atleta"];
+const AVATAR_COLORS=["#e74c3c","#3498db","#2ecc71","#f39c12","#9b59b6","#1abc9c","#e67e22"];
+
+let S={step:0,genero:"",objetivo:"",atividade:"",comorbidades:[],medicamentos:[],consumeBad:[],consumeGood:[],profiles:[],plan:null,form:null,tab:0};
+
+document.addEventListener("DOMContentLoaded",()=>{
+  try{S.profiles=JSON.parse(localStorage.getItem("sm-p")||"[]")}catch{}
+  buildChips("objetivo-wrap",OBJETIVOS,"objetivo","green");
+  buildChips("comorbidades-wrap",COMORBIDADES,"comorbidades","green");
+  buildChips("medicamentos-wrap",MEDICAMENTOS,"medicamentos","amber");
+  buildChips("atividade-wrap",ATIVIDADES,"atividade","blue");
+  buildChips("bad-wrap",ALIMENTOS_RUINS,"consumeBad","red");
+  buildChips("good-wrap",ALIMENTOS_BONS,"consumeGood","green");
+  renderProfiles();
+});
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function saveProfiles(){try{localStorage.setItem("sm-p",JSON.stringify(S.profiles))}catch{}}
+
+function renderProfiles(){
+  const sec=document.getElementById("profiles-section");
+  const list=document.getElementById("profiles-list");
+  if(!S.profiles.length){sec.style.display="none";return}
+  sec.style.display="block";
+  list.innerHTML="";
+  S.profiles.forEach((p,i)=>{
+    const ini=(p.nome||"?").trim().split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+    const card=document.createElement("button");
+    card.className="profile-card";
+    card.innerHTML=`<div class="avatar" style="background:${AVATAR_COLORS[i%AVATAR_COLORS.length]}">${ini}</div>
+      <div style="color:#f0fdf4;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72px">${p.nome||"—"}</div>
+      <div style="color:#86efac;font-size:10px;margin-top:2px">Score ${p.score}</div>
+      <div style="color:#4b5563;font-size:10px">${p.date}</div>`;
+    card.onclick=()=>{S.plan=p.plan;S.form=p.form;renderResult();showScreen("result");setResTab(0)};
+    list.appendChild(card);
+  });
+}
+
+function goForm(){
+  S.step=0;S.genero="";S.objetivo="";S.atividade="";
+  S.comorbidades=[];S.medicamentos=[];S.consumeBad=[];S.consumeGood=[];
+  ["f-nome","f-idade","f-peso","f-altura","f-obs"].forEach(id=>document.getElementById(id).value="");
+  document.querySelectorAll(".gender-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".chip").forEach(b=>b.classList.remove("sel-green","sel-red","sel-amber","sel-blue"));
+  document.getElementById("imc-box").style.display="none";
+  showStep(0);showScreen("form");
+}
+
+function formBack(){S.step>0?goStep(S.step-1):showScreen("home")}
+function formNext(){S.step<2?goStep(S.step+1):generatePlan()}
+
+function goStep(n){S.step=n;showStep(n)}
+
+function showStep(n){
+  [0,1,2].forEach(i=>{
+    const el=document.getElementById("step"+i);
+    el.style.display=i===n?"flex":"none";
+    document.getElementById("stab"+i).classList.toggle("active",i===n);
+  });
+  const btn=document.getElementById("form-next-btn");
+  btn.textContent=n<2?"Continuar →":"🌿 Gerar Plano com IA";
+  btn.disabled=n===0&&!canStep0();
+  if(n===2)drawGauge("gauge-form","gauge-label-form",getScore());
+}
+
+function canStep0(){
+  return S.genero&&document.getElementById("f-idade").value&&document.getElementById("f-peso").value&&document.getElementById("f-altura").value;
+}
+
+function setGenero(g){
+  S.genero=g;
+  document.querySelectorAll(".gender-btn").forEach(b=>b.classList.toggle("active",b.id==="g-"+g));
+  document.getElementById("form-next-btn").disabled=!canStep0();
+}
+
+function buildChips(wid,items,key,variant){
+  const wrap=document.getElementById(wid);
+  items.forEach(item=>{
+    const btn=document.createElement("button");
+    btn.className="chip";btn.textContent=item;
+    btn.onclick=()=>{
+      if(Array.isArray(S[key])){
+        const idx=S[key].indexOf(item);
+        if(idx===-1){S[key].push(item);btn.classList.add("sel-"+variant)}
+        else{S[key].splice(idx,1);btn.classList.remove("sel-"+variant)}
+      } else {
+        document.querySelectorAll("#"+wid+" .chip").forEach(b=>b.classList.remove("sel-"+variant));
+        S[key]=item;btn.classList.add("sel-"+variant);
+      }
+      if(key==="consumeBad"||key==="consumeGood")drawGauge("gauge-form","gauge-label-form",getScore());
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function updateIMC(){
+  const p=parseFloat(document.getElementById("f-peso").value);
+  const h=parseFloat(document.getElementById("f-altura").value)/100;
+  const box=document.getElementById("imc-box");
+  if(!p||!h){box.style.display="none";document.getElementById("form-next-btn").disabled=!canStep0();return}
+  const v=p/(h*h);
+  let cl="",cor="#16a34a";
+  if(v<18.5){cl="Abaixo do peso";cor="#3b82f6"}
+  else if(v<25){cl="Peso ideal";cor="#16a34a"}
+  else if(v<30){cl="Sobrepeso";cor="#d97706"}
+  else if(v<35){cl="Obesidade I";cor="#ef4444"}
+  else if(v<40){cl="Obesidade II";cor="#dc2626"}
+  else{cl="Obesidade III";cor="#991b1b"}
+  document.getElementById("imc-valor").textContent=v.toFixed(1);
+  const lbl=document.getElementById("imc-label");
+  lbl.textContent=cl;lbl.style.background=cor;
+  box.style.display="flex";
+  document.getElementById("form-next-btn").disabled=!canStep0();
+}
+
+function getForm(){
+  return{nome:document.getElementById("f-nome").value,genero:S.genero,idade:document.getElementById("f-idade").value,peso:document.getElementById("f-peso").value,altura:document.getElementById("f-altura").value,objetivo:S.objetivo,comorbidades:[...S.comorbidades],medicamentos:[...S.medicamentos],consumeBad:[...S.consumeBad],consumeGood:[...S.consumeGood],atividade:S.atividade,observacoes:document.getElementById("f-obs").value};
+}
+
+function calcIMC(peso,altura){
+  const p=parseFloat(peso),h=parseFloat(altura)/100;
+  if(!p||!h)return null;
+  const v=p/(h*h);
+  let cl="",cor="#16a34a";
+  if(v<18.5){cl="Abaixo do peso";cor="#3b82f6"}
+  else if(v<25){cl="Peso ideal";cor="#16a34a"}
+  else if(v<30){cl="Sobrepeso";cor="#d97706"}
+  else if(v<35){cl="Obesidade I";cor="#ef4444"}
+  else if(v<40){cl="Obesidade II";cor="#dc2626"}
+  else{cl="Obesidade III";cor="#991b1b"}
+  return{valor:v.toFixed(1),classe:cl,cor}
+}
+
+function calcScore(f){
+  let s=100;
+  const imc=calcIMC(f.peso,f.altura);
+  if(imc){const v=parseFloat(imc.valor);if(v>=40)s-=35;else if(v>=35)s-=28;else if(v>=30)s-=20;else if(v>=25)s-=10}
+  const gc=["Diabetes Tipo 2","Síndrome Metabólica","Fígado gorduroso","SOP"];
+  const mc=["Pré-diabetes","Resistência à Insulina","Hipertensão","Colesterol alto","Triglicerídeos altos"];
+  (f.comorbidades||[]).forEach(c=>{if(gc.includes(c))s-=12;else if(mc.includes(c))s-=7;else if(c!=="Nenhuma")s-=4});
+  (f.medicamentos||[]).forEach(m=>{if(["Insulina","Ozempic / GLP-1"].includes(m))s-=10;else if(["Metformina","Anti-hipertensivos","Estatinas"].includes(m))s-=6;else if(m!=="Nenhum")s-=3});
+  s-=(f.consumeBad||[]).length*5;
+  return Math.max(5,Math.min(100,s));
+}
+
+function getScore(){return calcScore(getForm())}
+
+function scoreInfo(s){
+  if(s>=80)return{fg:"#16a34a",bg:"#dcfce7",label:"Bom"};
+  if(s>=60)return{fg:"#d97706",bg:"#fef9c3",label:"Atenção"};
+  if(s>=40)return{fg:"#ea580c",bg:"#ffedd5",label:"Risco"};
+  return{fg:"#dc2626",bg:"#fee2e2",label:"Crítico"}
+}
+
+function drawGauge(svgId,lblId,score){
+  const svg=document.getElementById(svgId);if(!svg)return;
+  const sc=scoreInfo(score);
+  const toR=d=>d*Math.PI/180;
+  const cx=90,cy=90,r=68;
+  const arc=(s,e)=>{const a1=toR(s-90),a2=toR(e-90);const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);return`M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`};
+  const na=toR((score/100)*180-90);
+  const nx=cx+52*Math.cos(na),ny=cy+52*Math.sin(na);
+  svg.innerHTML=`<path d="${arc(0,45)}" stroke="#dc2626" stroke-width="13" fill="none" stroke-linecap="butt"/>
+    <path d="${arc(45,90)}" stroke="#ea580c" stroke-width="13" fill="none" stroke-linecap="butt"/>
+    <path d="${arc(90,135)}" stroke="#d97706" stroke-width="13" fill="none" stroke-linecap="butt"/>
+    <path d="${arc(135,180)}" stroke="#16a34a" stroke-width="13" fill="none" stroke-linecap="butt"/>
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="#1c1917"/>
+    <text x="${cx}" y="${cy+28}" text-anchor="middle" font-size="24" font-weight="bold" fill="${sc.fg}" font-family="Georgia,serif">${score}</text>
+    <text x="${cx}" y="${cy+42}" text-anchor="middle" font-size="10" fill="#9ca3af" font-family="sans-serif">SCORE METABÓLICO</text>`;
+  if(lblId){const l=document.getElementById(lblId);if(l){l.textContent=sc.label;l.style.background=sc.bg;l.style.color=sc.fg}}
+  const msg=document.getElementById("gauge-msg");
+  if(msg)msg.textContent=score>=70?"Boa base! A dieta vai otimizar ainda mais.":score>=50?"Há espaço para melhora. O plano vai ajudar muito.":score>=30?"Atenção necessária. O plano pode ser transformador.":"Situação crítica. Mudanças alimentares podem reverter isso!";
+}
+
+async function generatePlan(){
+  const form=getForm();
+  const imc=calcIMC(form.peso,form.altura);
+  const score=calcScore(form);
+  const sc=scoreInfo(score);
+  showScreen("loading");
+  const prompt=`Você é Dr. Meta — especialista em medicina metabólica e nutrição funcional.
+PERFIL: Nome: ${form.nome||"Paciente"} | Gênero: ${form.genero} | Idade: ${form.idade} anos | Peso: ${form.peso}kg | Altura: ${form.altura}cm | ${imc?`IMC ${imc.valor} (${imc.classe})`:"IMC não calculado"} | Score: ${score}/100 (${sc.label}) | Objetivo: ${form.objetivo||"Melhora metabólica"} | Atividade: ${form.atividade||"não informado"} | Comorbidades: ${form.comorbidades.join(", ")||"nenhuma"} | Medicamentos: ${form.medicamentos.join(", ")||"nenhum"} | Consome (ruim): ${form.consumeBad.join(", ")||"não informado"} | Consome (bom): ${form.consumeGood.join(", ")||"não informado"} | Obs: ${form.observacoes||"nenhuma"}
+Responda APENAS com JSON válido, sem texto extra, sem markdown:
+{"estrategia":{"tipo":"nome da dieta","motivo":"2-3 frases","alerta":"alerta médico se houver, vazio se não"},"primeiros_passos":[{"titulo":"ação","descricao":"como fazer hoje"},{"titulo":"ação","descricao":"como fazer"},{"titulo":"ação","descricao":"como fazer"}],"permitidos":{"proteinas":["item","item","item","item","item"],"gorduras":["item","item","item","item"],"vegetais":["item","item","item","item"],"outros":["item","item"]},"proibidos":[{"item":"nome","motivo":"motivo curto"},{"item":"nome","motivo":"motivo"},{"item":"nome","motivo":"motivo"},{"item":"nome","motivo":"motivo"},{"item":"nome","motivo":"motivo"}],"cardapio":[{"dia":"Segunda","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Terça","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Quarta","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Quinta","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Sexta","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Sábado","cafe":"refeição","almoco":"refeição","jantar":"refeição"},{"dia":"Domingo","cafe":"refeição","almoco":"refeição","jantar":"refeição"}],"suplementos":[{"nome":"suplemento","dose":"dose","motivo":"para que serve"},{"nome":"suplemento","dose":"dose","motivo":"para que serve"},{"nome":"suplemento","dose":"dose","motivo":"para que serve"}],"previsao":{"semana1":"o que esperar","mes1":"o que esperar","mes3":"o que esperar","meta":"resultado em 6 meses"},"mensagem":"mensagem motivacional de 2 frases para ${form.nome||"esta pessoa"}"}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    const data=await res.json();
+    let text=(data.content||[]).map(b=>b.text||"").join("");
+    text=text.replace(/```json|```/g,"").trim();
+    const plan=JSON.parse(text);
+    const np={id:Date.now(),nome:form.nome||"Sem nome",score,date:new Date().toLocaleDateString("pt-BR"),plan,form};
+    S.profiles=[np,...S.profiles.slice(0,4)];
+    saveProfiles();renderProfiles();
+    S.plan=plan;S.form=form;
+    renderResult();showScreen("result");setResTab(0);
+  }catch(e){
+    alert("Erro ao gerar plano. Verifique sua conexão e tente novamente.");
+    showScreen("form");showStep(2);
+  }
+}
+
+function renderResult(){
+  const f=S.form;if(!f)return;
+  const imc=calcIMC(f.peso,f.altura);
+  const score=calcScore(f);
+  document.getElementById("res-title").textContent=`${f.nome||"Plano"} · ${S.plan?.estrategia?.tipo||""}`;
+  document.getElementById("res-subtitle").textContent=`${imc?imc.valor+" IMC · ":""}Score ${score}/100`;
+}
+
+function setResTab(n){
+  S.tab=n;
+  [0,1,2,3].forEach(i=>document.getElementById("rtab"+i).classList.toggle("active",i===n));
+  renderTab(n);
+}
+
+function e(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function renderTab(n){
+  const p=S.plan;const f=S.form;
+  const score=calcScore(f);const imc=calcIMC(f.peso,f.altura);
+  const sc=scoreInfo(score);
+  const c=document.getElementById("res-content");
+  c.innerHTML="";c.className="fade-in";void c.offsetWidth;
+
+  if(n===0){
+    let h="";
+    if(p.estrategia?.alerta)h+=`<div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:13px 15px;margin-bottom:12px"><div style="font-weight:700;color:#dc2626;font-family:sans-serif;margin-bottom:3px;font-size:13px">⚠️ Atenção Médica</div><p style="margin:0;font-size:13px;font-family:sans-serif;color:#7f1d1d;line-height:1.6">${e(p.estrategia.alerta)}</p></div>`;
+    h+=`<div style="background:linear-gradient(135deg,#0b1f13,#1a3a2a);border-radius:14px;padding:18px;margin-bottom:12px"><div style="color:#4ade80;font-size:10px;font-family:sans-serif;text-transform:uppercase;letter-spacing:2px;margin-bottom:5px">Estratégia Recomendada</div><div style="color:#f0fdf4;font-size:19px;font-weight:bold;margin-bottom:7px">${e(p.estrategia?.tipo||"")}</div><p style="color:#a7f3d0;font-size:13px;margin:0;line-height:1.7;font-family:sans-serif">${e(p.estrategia?.motivo||"")}</p></div>`;
+    h+=`<div class="card" style="text-align:center;margin-bottom:12px"><svg id="gauge-res" width="170" height="102" viewBox="0 0 180 108" style="display:block;margin:0 auto"></svg><span id="gauge-label-res" style="display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:13px;font-family:sans-serif;margin:4px 0"></span><p style="font-size:13px;font-family:sans-serif;color:#57534e;margin-top:8px;line-height:1.6;font-style:italic">"${e(p.mensagem||"")}"</p></div>`;
+    h+=`<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:#14532d;margin-bottom:9px;font-family:sans-serif">⚡ Primeiros 3 Passos — Comece Hoje</div>${(p.primeiros_passos||[]).map((s,i)=>`<div style="background:white;border-radius:12px;border:1.5px solid #e7e5e4;padding:12px 13px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;border-radius:50%;background:#14532d;color:white;font-weight:700;font-size:13px;font-family:sans-serif;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</div><div><div style="font-weight:700;color:#1c1917;font-family:sans-serif;font-size:13px;margin-bottom:2px">${e(s.titulo)}</div><div style="color:#57534e;font-family:sans-serif;font-size:12px;line-height:1.6">${e(s.descricao)}</div></div></div>`).join("")}</div>`;
+    h+=`<div><div style="font-size:13px;font-weight:700;color:#14532d;margin-bottom:8px;font-family:sans-serif">💊 Suplementação</div>${(p.suplementos||[]).map(s=>`<div class="sup-row"><div><div style="font-weight:700;color:#1c1917;font-family:sans-serif;font-size:13px">${e(s.nome)}</div><div style="color:#78716c;font-family:sans-serif;font-size:11px;margin-top:2px">${e(s.motivo)}</div></div><div style="background:#f0fdf4;color:#14532d;font-weight:700;font-size:11px;font-family:sans-serif;padding:4px 9px;border-radius:7px;flex-shrink:0">${e(s.dose)}</div></div>`).join("")}</div>`;
+    c.innerHTML=h;
+    drawGauge("gauge-res","gauge-label-res",score);
+  }
+
+  if(n===1){
+    let h=`<div style="font-size:13px;font-weight:700;color:#14532d;margin-bottom:10px;font-family:sans-serif">📅 Cardápio 7 Dias</div>`;
+    (p.cardapio||[]).forEach(dia=>{h+=`<div class="day-card"><div class="day-header">${e(dia.dia)}</div><div style="padding:11px 13px;display:flex;flex-direction:column;gap:8px">${[["☀️","Café","cafe"],["🌞","Almoço","almoco"],["🌙","Jantar","jantar"]].map(([ic,lb,k])=>`<div style="display:flex;gap:9px;align-items:flex-start"><span style="font-size:13px;flex-shrink:0">${ic}</span><div><span style="font-size:10px;font-family:sans-serif;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.05em">${lb}</span><div style="font-size:12px;font-family:sans-serif;color:#44403c;line-height:1.5;margin-top:1px">${e(dia[k]||"")}</div></div></div>`).join("")}</div></div>`});
+    c.innerHTML=h;
+  }
+
+  if(n===2){
+    const cats=[["🥩 Proteínas","proteinas","#f0fdf4","#14532d"],["🫒 Gorduras","gorduras","#fefce8","#92400e"],["🥦 Vegetais","vegetais","#f0fdfa","#0f766e"],["🌟 Outros","outros","#f5f3ff","#5b21b6"]];
+    let h=`<div class="card" style="margin-bottom:12px"><div style="font-size:13px;font-weight:700;color:#14532d;margin-bottom:10px;font-family:sans-serif">✅ Alimentos Permitidos</div>`;
+    cats.forEach(([lb,key,bg,co])=>{const items=p.permitidos?.[key]||[];if(!items.length)return;h+=`<div style="margin-bottom:9px"><div style="font-size:11px;font-family:sans-serif;color:${co};font-weight:700;margin-bottom:5px">${lb}</div><div style="display:flex;flex-wrap:wrap;gap:5px">${items.map(f=>`<span style="background:${bg};color:${co};font-size:11px;font-family:sans-serif;padding:4px 9px;border-radius:18px;font-weight:500">${e(f)}</span>`).join("")}</div></div>`});
+    h+=`</div><div class="card"><div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:10px;font-family:sans-serif">❌ Elimine Completamente</div>${(p.proibidos||[]).map((x,i,arr)=>`<div style="border-bottom:${i<arr.length-1?"1px solid #f5f5f4":"none"};padding:9px 0;display:flex;gap:9px;align-items:flex-start"><span style="font-size:14px;flex-shrink:0">🚫</span><div><div style="font-weight:700;color:#1c1917;font-family:sans-serif;font-size:13px">${e(x.item)}</div><div style="color:#78716c;font-family:sans-serif;font-size:11px;margin-top:1px">${e(x.motivo)}</div></div></div>`).join("")}</div>`;
+    c.innerHTML=h;
+  }
+
+  if(n===3){
+    const tl=[["⚡","1ª Semana","semana1","#fef9c3","#92400e","#fffbeb"],["🌱","1 Mês","mes1","#bbf7d0","#14532d","#f0fdf4"],["🚀","3 Meses","mes3","#bfdbfe","#1d4ed8","#eff6ff"],["🏆","Meta 6 Meses","meta","#e9d5ff","#6d28d9","#faf5ff"]];
+    let h=`<div style="font-size:13px;font-weight:700;color:#14532d;font-family:sans-serif;margin-bottom:10px">📈 Previsão de Evolução</div>`;
+    tl.forEach(([ic,lb,key,bord,fg,bg])=>{const v=p.previsao?.[key];if(!v)return;h+=`<div class="timeline-item" style="background:${bg};border-color:${bord}"><span style="font-size:20px;flex-shrink:0">${ic}</span><div><div style="font-weight:700;color:${fg};font-family:sans-serif;font-size:13px;margin-bottom:3px">${lb}</div><p style="margin:0;font-family:sans-serif;font-size:12px;color:#1c1917;line-height:1.6">${e(v)}</p></div></div>`});
+    h+=`<div style="margin-top:4px;display:flex;flex-direction:column;gap:9px"><button class="btn-outline" onclick="goForm()">+ Adicionar familiar</button><button id="share-btn-evo" class="btn-primary" onclick="sharePlan()">📤 Compartilhar Plano</button></div>`;
+    h+=`<div style="background:#fef9c3;border:1px solid #fbbf24;border-radius:11px;padding:11px 14px;margin-top:12px"><p style="font-size:11px;color:#92400e;margin:0;font-family:sans-serif;line-height:1.6"><strong>⚠️</strong> Este plano é educacional. Se usar medicamentos, consulte seu médico antes de mudar a alimentação.</p></div>`;
+    c.innerHTML=h;
+  }
+}
+
+function sharePlan(){
+  const p=S.plan;const f=S.form;if(!p||!f)return;
+  const imc=calcIMC(f.peso,f.altura);const score=calcScore(f);
+  const txt=`🌿 PLANO METABÓLICO — ${f.nome||"Saúde"}\n━━━━━━━━━━━━━━━━━\nIMC: ${imc?.valor||"—"} (${imc?.classe||"—"})\nScore: ${score}/100\nEstratégia: ${p.estrategia?.tipo||"—"}\n\n⚡ COMECE HOJE:\n${(p.primeiros_passos||[]).map((s,i)=>`${i+1}. ${s.titulo}: ${s.descricao}`).join("\n")}\n\n✅ PODE COMER:\n${[...(p.permitidos?.proteinas||[]),...(p.permitidos?.gorduras||[])].slice(0,6).join(", ")}\n\n❌ ELIMINE:\n${(p.proibidos||[]).map(x=>x.item).join(", ")}\n\n📈 PREVISÃO:\n• 1ª semana: ${p.previsao?.semana1||"—"}\n• 1 mês: ${p.previsao?.mes1||"—"}\n• 3 meses: ${p.previsao?.mes3||"—"}\n\n💬 ${p.mensagem||""}\n\nApp: Saúde Metabólica 🌿`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    ["share-btn","share-btn-evo"].forEach(id=>{
+      const b=document.getElementById(id);if(!b)return;
+      const orig=b.textContent;b.textContent="✓ Copiado!";b.style.background="#16a34a";
+      setTimeout(()=>{b.textContent=orig;b.style.background=""},2500);
+    });
+  }).catch(()=>alert("Não foi possível copiar automaticamente."));
+}
+</script>
+</body>
+</html>
